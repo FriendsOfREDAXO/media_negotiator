@@ -327,19 +327,40 @@ class Helper
         return self::$avifQualityCache;
     }
 
-    /** @var bool|null */
-    private static ?bool $pngLosslessCache = null;
+    /** PNG wie Fotos in AVIF/WebP umwandeln (Standard). */
+    public const PNG_CONVERT = 0;
+    /** PNG unverändert als PNG ausliefern (verkleinert, verlustfrei). */
+    public const PNG_KEEP = 1;
+    /** PNG als verlustfreies WebP ausliefern. */
+    public const PNG_WEBP_LOSSLESS = 2;
 
     /**
-     * PNG-Quellen nicht in AVIF/WebP umwandeln, sondern verlustfrei als PNG ausliefern
-     * (Grafiken mit Schrift, Linien, Diagrammen). Standard: aus.
+     * Qualitätswert für verlustfreies WebP. Entspricht GDs IMG_WEBP_LOSSLESS;
+     * vipsConvert() und imagickConvert() schalten damit ebenfalls auf lossless.
+     */
+    public const LOSSLESS = 101;
+
+    private static ?int $pngModeCache = null;
+
+    /**
+     * Wie PNG-Quellen ausgeliefert werden (Einstellung png_lossless):
+     * PNG_CONVERT, PNG_KEEP oder PNG_WEBP_LOSSLESS.
+     */
+    public static function pngMode(): int
+    {
+        if (null === self::$pngModeCache) {
+            $mode = (int) rex_config::get('media_negotiator', 'png_lossless', self::PNG_CONVERT);
+            self::$pngModeCache = in_array($mode, [self::PNG_KEEP, self::PNG_WEBP_LOSSLESS], true) ? $mode : self::PNG_CONVERT;
+        }
+        return self::$pngModeCache;
+    }
+
+    /**
+     * PNG-Quellen nicht in AVIF/WebP umwandeln, sondern verlustfrei als PNG ausliefern.
      */
     public static function pngLossless(): bool
     {
-        if (null === self::$pngLosslessCache) {
-            self::$pngLosslessCache = (bool) rex_config::get('media_negotiator', 'png_lossless', false);
-        }
-        return self::$pngLosslessCache;
+        return self::PNG_KEEP === self::pngMode();
     }
 
     public static function avifDisabled(): bool
@@ -575,8 +596,10 @@ class Helper
         }
 
         $options = [];
-        if ($quality >= 0) {
-            $options['Q'] = $quality;
+        if (self::LOSSLESS === $quality && 'webp' === $targetFormat) {
+            $options['lossless'] = true;
+        } elseif ($quality >= 0) {
+            $options['Q'] = min(100, $quality);
         }
 
         // heifsave_buffer only registers the ".heic"/".heif" suffixes, so ".avif" fails
@@ -684,7 +707,10 @@ class Helper
         try {
             $imagick->readImageBlob($blob);
             $imagick->setImageFormat($targetFormat);
-            if ($quality >= 0) {
+            if (self::LOSSLESS === $quality && 'webp' === $targetFormat) {
+                $imagick->setOption('webp:lossless', 'true');
+            } elseif ($quality >= 0) {
+                $quality = min(100, $quality);
                 // ImageMagick's HEIC/AVIF coder reads the quality from the wand
                 // options (setCompressionQuality), not from the image. With only
                 // setImageCompressionQuality() every AVIF was written at the
@@ -726,6 +752,10 @@ class Helper
         if (!in_array($targetFormat, ['avif', 'webp'], true)) {
             return false;
         }
+        // Verlustfreies WebP kann GD erst mit IMG_WEBP_LOSSLESS (PHP 8.1, libgd 2.2.5)
+        if (self::LOSSLESS === $quality && ('webp' !== $targetFormat || !defined('IMG_WEBP_LOSSLESS'))) {
+            return false;
+        }
 
         $img = @imagecreatefromstring($blob);
         if (false === $img) {
@@ -739,7 +769,7 @@ class Helper
 
             ob_start();
             if ('avif' === $targetFormat) {
-                $ok = imageavif($img, null, $quality >= 0 ? $quality : -1);
+                $ok = imageavif($img, null, $quality >= 0 ? min(100, $quality) : -1);
             } else {
                 $ok = imagewebp($img, null, $quality >= 0 ? $quality : -1);
             }

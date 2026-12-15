@@ -243,7 +243,7 @@ Unter **Media Manager → Media Negotiator → Einstellungen** stehen folgende O
 | **Bevorzugte AVIF-Pipeline** | Legt den bevorzugten AVIF-Konverter fest (`auto`, `vips`, `gd`, `imagick`). Bei `auto` wird libvips bevorzugt, sobald verfügbar. | `auto` |
 | **User-Agent-Fallback** | Format auch anhand des User-Agent ermitteln, wenn der Accept-Header keine expliziten Formate enthält | Nein |
 | **Bevorzugtes Format** | Steuert die Priorität der Ausgabe: `avif` oder `webp` | `avif` |
-| **PNG-Grafiken verlustfrei ausliefern** | PNG wird nicht in AVIF/WebP umgewandelt, sondern als PNG ausgeliefert (verkleinert, aber verlustfrei). Für Seiten, auf denen PNG vor allem für Grafiken, Diagramme und Schaubilder mit Schrift genutzt wird – AVIF/WebP machen kleine Schrift und feine Linien unscharf. JPEG wird weiter umgewandelt. Die Dateien sind größer als AVIF. | Nein |
+| **PNG-Dateien** | *wie Fotos umwandeln*: PNG wird wie JPEG zu AVIF/WebP. *WebP verlustfrei*: PNG wird als verlustfreies WebP ausgeliefert – jedes Pixel bleibt erhalten, die Datei ist meist ein gutes Drittel kleiner als die PNG (Clients ohne WebP bekommen PNG). *PNG*: PNG wird nicht umgewandelt, nur verkleinert. Die beiden verlustfreien Varianten sind für Seiten gedacht, auf denen PNG für Grafiken, Diagramme und Schaubilder mit Schrift genutzt wird – AVIF/WebP mit Qualitätsstufe machen kleine Schrift und feine Linien unscharf. JPEG wird immer umgewandelt. | wie Fotos umwandeln |
 
 ---
 

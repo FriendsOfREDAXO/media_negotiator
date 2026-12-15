@@ -48,8 +48,10 @@ rex_extension::register('MEDIA_MANAGER_INIT', function (rex_extension_point $ep)
             $cacheKey .= '-davif' . ((bool) rex_config::get('media_negotiator', 'disable_avif', false) ? '1' : '0');
             $cacheKey .= '-pref' . FriendsOfRedaxo\MediaNegotiator\Helper::getPreferredFormat();
             // Nur bei aktiver Option anhängen, damit bestehende Cache-Dateien gültig bleiben
-            if (FriendsOfRedaxo\MediaNegotiator\Helper::pngLossless()) {
-                $cacheKey .= '-png1';
+            // (-png1 = PNG bleibt PNG, -png2 = PNG als verlustfreies WebP)
+            $pngMode = FriendsOfRedaxo\MediaNegotiator\Helper::pngMode();
+            if (FriendsOfRedaxo\MediaNegotiator\Helper::PNG_CONVERT !== $pngMode) {
+                $cacheKey .= '-png' . $pngMode;
             }
 
             $mediaManager->setCachePath($mediaManager->getCachePath() . $cacheKey . '-');

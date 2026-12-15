@@ -21,13 +21,25 @@ class rex_effect_negotiator extends rex_effect_abstract
                 return;
             }
 
-            // Optional: PNG-Grafiken verlustfrei lassen. AVIF/WebP sind verlustbehaftet und machen kleine
-            // Schrift und feine Linien unscharf; der Media Manager liefert die (ggf. verkleinerte) PNG verlustfrei.
-            if ($extension === 'png' && Helper::pngLossless()) {
-                return;
-            }
-
             $possibleFormat = Helper::getRequestOutputFormat();
+
+            // Optional: PNG-Grafiken verlustfrei lassen. AVIF/WebP mit Qualitätsstufe machen kleine
+            // Schrift und feine Linien unscharf.
+            if ($extension === 'png') {
+                $pngMode = Helper::pngMode();
+                if (Helper::PNG_KEEP === $pngMode) {
+                    // Der Media Manager liefert die (ggf. verkleinerte) PNG verlustfrei
+                    return;
+                }
+                if (Helper::PNG_WEBP_LOSSLESS === $pngMode) {
+                    // Verlustfreies WebP ist meist ein gutes Drittel kleiner als PNG. Wer AVIF kann,
+                    // kann auch WebP; ohne WebP-Unterstützung bleibt es bei PNG.
+                    if (in_array($possibleFormat, ['avif', 'webp'], true) && Helper::webpPossible()) {
+                        $this->convertWithFallback('webp', Helper::LOSSLESS, Helper::LOSSLESS);
+                    }
+                    return;
+                }
+            }
 
             // Downgrade AVIF to WebP only if neither GD nor other converters support it
             if ($possibleFormat === 'avif' && !Helper::avifPossible()) {

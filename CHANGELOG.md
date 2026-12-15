@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.6.0] - 2026-12-15
+
+### Added
+- **PNG als verlustfreies WebP** (Einstellungen → *PNG-Dateien*): Neben „wie Fotos umwandeln“ und „PNG“ gibt es jetzt „WebP verlustfrei“. Jedes Pixel bleibt erhalten, Schrift und Linien in Grafiken bleiben scharf, die Dateien sind aber meist ein gutes Drittel kleiner als PNG. Gemessen an drei PNG-Bildern mit 400 px Breite: 107–142 KB als PNG, 72–86 KB als verlustfreies WebP. Clients ohne WebP bekommen weiterhin PNG.
+  - Umgesetzt für alle drei Konverter: vips (`lossless`), Imagick (`webp:lossless`) und GD (`IMG_WEBP_LOSSLESS`, PHP ab 8.1 mit libgd ab 2.2.5).
+  - Der Cache-Pfad bekommt den Zusatz `-png2`. „wie Fotos umwandeln“ und „PNG“ (`-png1`) behalten ihre Cache-Pfade, bestehende Cache-Dateien bleiben gültig.
+  - Die bisherige Einstellung bleibt erhalten: „PNG-Grafiken verlustfrei ausliefern: ja“ ist jetzt „PNG“.
+  - `Helper::pngMode()` mit den Konstanten `PNG_CONVERT`, `PNG_KEEP`, `PNG_WEBP_LOSSLESS`; `Helper::pngLossless()` bleibt (nur `PNG_KEEP`).
+
 ## [6.5.0] - 2026-11-18
 
 ### Added
