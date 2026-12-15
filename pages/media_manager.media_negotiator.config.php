@@ -78,8 +78,9 @@ $field->addOption(rex_i18n::msg('media_negotiator_no'), 0);
 $field = $form->addRadioField('png_lossless');
 $field->setLabel(rex_i18n::msg('media_negotiator_config_png_lossless_label'));
 $field->setNotice(rex_i18n::msg('media_negotiator_config_png_lossless_notice'));
-$field->addOption(rex_i18n::msg('media_negotiator_yes'), 1);
-$field->addOption(rex_i18n::msg('media_negotiator_no'), 0);
+$field->addOption(rex_i18n::msg('media_negotiator_config_png_lossless_convert'), 0);
+$field->addOption(rex_i18n::msg('media_negotiator_config_png_lossless_webp'), 2);
+$field->addOption(rex_i18n::msg('media_negotiator_config_png_lossless_keep'), 1);
 
 $field = $form->addSelectField('preferred_format');
 $field->setLabel(rex_i18n::msg('media_negotiator_config_preferred_format_label'));
